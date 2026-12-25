@@ -1,0 +1,13 @@
+{
+  "name": "still",
+  "path": "/blackbox/flight0105/gls_flyctrl/GFLY-0105-01.DAT",
+  "raw_start": 46435577,
+  "raw_end": 47485907,
+  "start_offset": 46432256,
+  "end_offset": 47484928,
+  "length": 1052672,
+  "captured": 1052672,
+  "t0": 1797960054.611643,
+  "t1": 1797960074.701565,
+  "sha256": "bef7b1f201e24d37986daab71f4f7d4577e3c64c4b6dddf2f318facc7b5f730c"
+}

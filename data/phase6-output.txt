@@ -1,0 +1,21 @@
+Done. Deliverables are in `C:\Users\<user>\N3-headtracking-study`:
+
+- `PHASE6.md` — 248 lines, summary-first with methods, tables, demonstrated facts/inferences/unknowns, ranked explanations, and the next experiment.
+- `phase6-analysis.py` — 520 lines, exits 0, reproduces every table; writes no files.
+
+Key result: **no validated pose/orientation stream was found.** The negative result is real, not a tooling gap.
+
+What the data actually is:
+- The three `.bin` files match their per-segment JSON lengths and SHA-256 hashes exactly; all offsets are 4096-aligned. The older `phase6-capture.json` does not match and was not used. The bins include pre-roll and drop tails (2,189–3,873 B in, 903–3,001 B out) from 4096 alignment.
+- Raw fixed-stride layout is ruled out: across strides 16–512 plus targeted 26/52/104/156/208/260/312 (131,208 rows), still change rate is min 0.5598 / median 0.9959 / max 1.0000, and zero offsets are below 0.05. `R(s) ≈ s` for every stride, so columns are independent — no static record columns.
+- The real structure is a multiplexed multi-rate packet log: 34 six-byte magics, fixed lengths 16–192, 14,457 / 14,401 / 14,457 packets for still/yaw/pitch, zero resyncs. The 10-byte header is magic (6) + value/base (1) + u16 LE tick (2) + mode/flags (1). The tick increments 75 / 150 / 300 / 1500 / 3000 / 7500 / 15000 per packet, monotonic 1.0 — consistent with a ~15,000 ticks/s base and 5 ms, 10 ms, 20 ms, 100 ms, 200 ms, 500 ms, and 1 s packet intervals. Mode byte is 204/205/206 by type.
+- Payloads are largely a repeated base/fill byte with fixed data offsets. Int16 LE at those offsets has std 5.6k–21.8k and full-int16 ranges — implausible for angles, quaternions, or gyro rates.
+- Quaternion scan: whole-file candidates 29 / 76 / 43 for still/yaw/pitch, all axis-aligned/trivial; nontrivial (≥2 components >0.1) = 0 in all three. Packet-aware 4-byte scan = 0 valid. No continuous orientation.
+- Compression: entropy 7.642–7.660, zlib-9 0.2600–0.2605, LZMA-6 0.1850–0.1869 — redundancy, not encryption; no file-level container magic (isolated `DJI AEF\0`/`ELPMAS\0` strings only). No CRC validated.
+- Growth: raw append rate 52,247.9–52,281.4 B/s (0.064% spread); bin rate 52,207.5–52,418.4 B/s (0.403% spread). Movement does not measurably change the append rate.
+
+Ranked explanations: (1) multiplexed multi-rate log with encoded/compressed/CRC payloads — most likely; (2) custom delta/RLE/fixed-point or per-packet compression — likely; (3) encryption — unlikely; (4) plain fixed-stride raw fixed-point — ruled out; (5) multiplexing with a non-obvious header — supported, but payload encoding remains unknown.
+
+Scope respected: offline only, no web/subagents/ADB/device access/installs, work only in the study folder, `.bin`/`.json` and Phase 1–5 reports untouched. The only files I created are `PHASE6.md` and `phase6-analysis.py` (a `__pycache__` from a compile check was removed).
+
+Smallest next experiment: capture an unaligned full dump (no 4096 trimming) of 20 s still / 20 s yaw-only / 20 s pitch-only, ideally with the device command log and a known-angle calibration sweep; reparse with the 34-type table, align by the 7–8 tick, and run tick-aligned per-type/per-offset differential plus common CRC recomputation. That uses the already-identified framing and tick and is the smallest decisive test for a true orientation channel versus encoded telemetry.

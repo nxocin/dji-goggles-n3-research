@@ -1,0 +1,16 @@
+Done. `PHASE7.md` (359 lines) and `phase7-analysis.py` (898 lines, exits 0, 292 stdout lines) are in `C:\Users\<user>\N3-headtracking-study`. No `.bin`/`.json` or earlier report was modified.
+
+Result: no parsable pose/orientation stream. The captures are a multiplexed, high-entropy packet log, not a fixed-stride pose record.
+
+Key evidence:
+- 40 types at `mincount=5` (47 at `mincount=1`); 17,290/17,346/17,348 packets; 0 resyncs; per-type lengths 17–192 B (one 173 B outlier); u16 LE tick at 7–8 monotonic; mode byte 110/111/112; packet starts mod 4096 uniform.
+- Raw stride: R(s) ≈ s for s = 16…8192; still change min/median/max 0.8957/0.9954/1.0; 0 offsets with still change <0.05 and 0 rows <0.5. No raw field is constant in still and populated in motion.
+- XOR with byte 6: 31 motion-activated offsets. Top dy: 13,427.5 (`556400ba4d4a:57`, pitch 0), 9,050.9 (`:94`), 6,065.3 (`:54`), 5,858.6 (`:58`), 5,496.3 (`:56`). Only 3 fill-active offsets: `:55` of `556400ba4d4a` (0.998/0.000/0.071) and `:62/:63` of `555c00e11080` (1.000/0.068/0.050) — these are copies of byte 6 in still, not constant bytes.
+- Numeric: 0 f32/i16/i32 quaternion candidates under the strict ≥90% norm/component/IQR criteria; whole-file f32 candidates 98/76/62, all axis/trivial, 0 nontrivial; the 43 plausible i16 positions are header constants (length/type/constant fields, std 0); the 31 XOR rows’ int16 pairs span ±32,767 with std 10k–20k and their f32 fields are not plausible. No small-range angle.
+- Compression/encryption: entropy 7.912–7.924, zlib-9 0.740–0.766, LZMA-6 0.592–0.648; no valid zlib/gzip stream and no common CRC hit (all CRC vectors pass). Motion-active high-entropy types are poorly compressible (0.78–0.96); `552a00fd8008` is fill-heavy/compressible (0.12) and `552400212808` is incompressible (1.00).
+- Growth: raw 60,365.391–60,594.674 B/s (mean 60,448.564, spread 0.3793%); movement does not change the append rate.
+- Phase 6 vs 7: 34→40 types and 14,457/14,401/14,457→17,290/17,346/17,348 packets. `556400ba4d4a` payload deviation 28,108→331,248 bytes (still), 28,003→331,633 (yaw), 28,108→331,520 (pitch), confirming the prompt’s ~20k/~323k order of magnitude.
+
+Ranked explanations are in §7.4; the strongest is a multiplexed log with per-type encoded/compressed/encrypted payloads. Plain fixed-stride raw quaternion/angle and simple byte-6 XOR-only full decode are ruled out. The smallest next experiment is unaligned full 20 s still/yaw/pitch dumps plus a device command log and a known-angle calibration sweep, tick-aligned by the 7–8 tick, to test any motion-activated field for small-range/quaternion validity and linear angle response.
+
+Scope: offline only; no web, subagents, ADB/device access, or installs; no device touched in this phase.

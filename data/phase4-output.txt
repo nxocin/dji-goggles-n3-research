@@ -1,0 +1,13 @@
+Phase 4 complete. PHASE4.md written (439 lines, 12 required headings in order, no serial recorded).
+
+PID: not found as a readable process. `pidof dji_blackbox_v2` empty, `ps -A` (164 entries) and a full `/proc/*/comm` scan show no dji/blackbox name, yet `init.svc.dji_blackbox_v2=running` and `ro.boottime.dji_blackbox_v2=2512089582` show init started it. Seven PIDs (249, 559, 630, 633, 635, 637, 950) exist by name but deny every attribute read, so the process is opaque, not provably absent.
+
+Recorder-like open file: none recorded — no readable PID means no fd table, no cmdline/cwd/exe, no status/io/maps. No path invented.
+
+Namespace: process `ns/mnt` unreadable, so same/different cannot be stated; the shell's own is `mnt:[4026531840]`, stable across repeats and an 8 s gap, and it does contain `/blackbox` (259:13) and `/blackbox/upgrade` (259:15) as separate ext4 mounts with flight0071–0095 directories. The better explanation for phase 3's miss is search coverage: its `find / -xdev` cannot descend into those mounts, and `/blackbox` was not in its scopes.
+
+io write rate: not measured, none reported. `/proc/net/unix` was snapshotted twice 8 s apart — five DUSS sockets identical (10546, 10400, 11337, 985, 10500), nothing matching blackbox/gls_fly/GFLY/IMU.
+
+Effect on phase 2: none — neither supported nor weakened; one search-coverage lead added.
+
+Safety: no writes, push/install, mounts, service or process changes, profile/dji.json/burst_size/cache_size/latency edits, subscriptions or control commands (0x150031/0x150032/0x15/0x51), queue drains, fd/pipe/socket/device reads, gdb/strace/ptrace/nsenter/setenforce, DJI Assistant, or OpenN3Display changes; one disclosed out-of-allowlist `ls -la /blackbox` returned names and metadata only.

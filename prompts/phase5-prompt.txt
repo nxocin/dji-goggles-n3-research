@@ -1,0 +1,61 @@
+Perform PHASE 5 ONLY of the DJI Goggles N3 head-tracking study: a bounded, stationary, READ-ONLY exploration of /blackbox on the goggles, looking for the GFLY recorder file, measuring growth if an active candidate exists, capturing a small tail, and analyzing its structure. Work in English. Do not use subagents. Do not browse the web.
+
+Context files you may read on the PC:
+- C:\Users\<user>\N3-headtracking-study\REPORT.md
+- C:\Users\<user>\N3-headtracking-study\PHASE2.md
+- C:\Users\<user>\N3-headtracking-study\PHASE3.md
+- C:\Users\<user>\N3-headtracking-study\PHASE4.md
+
+Situation: the owner is not home. The goggles are connected to the PC by USB, stationary, and must not be moved. Phase 3 found no GFLY*.DAT in accessible paths, but its `find / -xdev` could not cross mounts. Phase 4 found a dedicated ext4 mount at /blackbox containing per-flight directories flight0071 … flight0095 (newest 2026-12-21 18:35 device clock, device clock ≈9 h behind host), plus /blackbox/upgrade. The dji_blackbox_v2 process itself is not readable via /proc. This phase looks inside /blackbox, read-only.
+
+STRICT DEVICE LIMITS — read-only means read-only:
+- Allowed ADB operations only: `adb devices`, `adb shell id`, `adb shell getprop` for model/firmware identification, `adb shell ls`/`stat`/`find` limited to /blackbox (and /blackbox/upgrade listing only if needed to rule it out), `adb shell tail -c` / `adb exec-out tail -c` for the bounded capture, and `adb shell date` to measure the device/host clock offset.
+- Never write, delete, rename, chmod, chown, mount, bind-mount, remount, push, install, uninstall, start/stop/restart/kill any service or process, change any setting/property/profile, edit dji.json, change burst_size/cache_size/latency, touch the event client, drain any queue, or run DJI Assistant.
+- Absolutely no subscription or control commands of any kind: nothing involving 0x150031, 0x150032, 0x15, or 0x51. No gdb/strace/ptrace/nsenter/setenforce. No OpenN3Display execution or modification. Do not install anything.
+- Do not read files other than: directory listings and metadata under /blackbox needed to locate GFLY-like files, and the bounded byte tail of the single best candidate. Do not read other logs, configs, credentials, photos, videos, or personal files. If a flight directory contains obviously personal media, list names/sizes only and do not open them.
+- Do not print or record any serial number anywhere. Redact it if a command output contains it.
+- Capture budget: at most 1 MiB tail copied to the PC, one candidate file only. Growth polling: at least 5 stat samples over at least 10 seconds, at most 60 seconds total polling.
+- If /blackbox or its flight directories are denied, record exactly that and finish the report with what is proven. Do not escalate.
+
+PC FILES YOU MAY CREATE (only in C:\Users\<user>\N3-headtracking-study):
+- PHASE5.md (the report)
+- phase5-gfly-tail.bin (binary capture, max 1 MiB; create 0-byte only if no candidate exists, clearly labeled as a marker)
+- phase5-analysis.py (your analysis script, only if a capture exists)
+The usage file phase5-usage.json is written by the launcher, not by you. Do not modify REPORT.md, PHASE2.md, PHASE3.md, or PHASE4.md. Do not create files anywhere else.
+
+TASKS:
+1. Confirm ADB sees the goggles (model e3t_zv300 if reported), record `adb shell id`, firmware/build via getprop, and measure device clock vs host clock offset (adb shell date vs host time, same moment).
+2. List /blackbox: flight directories with mtimes/sizes. In the most recent few flight directories (newest first, at most 5), list entries (names, sizes, mtimes). Search under /blackbox for GFLY*.DAT and similar recorder-like names (e.g. *GFLY*, *gfly*, *.DAT, *fly*.log) with a bounded find; record every match with full path, size, mtime. If the newest flight directory is from a previous day and nothing is current, say so plainly.
+3. Pick the best candidate: most recently modified GFLY-like file. If none exists, record the blocker with the listings as evidence, create the 0-byte marker, skip capture/analysis, and still write the full report.
+4. If a candidate exists: measure growth read-only — stat size+mtime at least 5 times over at least 10 seconds with host timestamps; report sizes, deltas, step pattern (e.g. 4096-byte steps), implied bytes/second. A non-growing file is a valid result: record it (the recorder may only write during flight/use).
+5. Capture a binary-safe tail of up to 1 MiB (adb exec-out tail -c) into phase5-gfly-tail.bin. Record exact byte count, SHA-256, capture start/end host times, file size before/after. Never use a method that writes on the device.
+6. Analyze the capture on the PC with phase5-analysis.py. Investigate, with evidence:
+   a. Repeated fixed-stride structure: autocorrelation / repeated header or marker positions for strides 16–512 bytes; best candidate strides and strength.
+   b. Six-byte frame pattern: 0xFF marker alignment modulo small strides; consistent [0xFF,int16,int16,uint8] frames?
+   c. Float32 fields: aligned offsets with float32 in [-1,1] forming plausible normalized quaternions (norm near 1) at a repeated stride; candidate layout (stride, offsets, norm statistics, validating record count).
+   d. Timestamp-like fields: uint32/uint64 at repeated stride increasing monotonically; estimated tick rate if clean.
+   e. Stationary behavior: variation of candidate orientation values while stationary (noise/drift), if a layout is found.
+   f. Records/second estimate inside the capture if stride+timestamp or stride+growth supports it; show arithmetic. Compare with phase-2 figures (199.28 records/s inside, ~12.88 fresh poses/s PC-visible).
+   g. Fraction of the tail explained by the best layout; what remains unexplained.
+   A negative result (no layout) is valid if the search is documented. Never invent a layout.
+7. Separate demonstrated facts, inferences, unknowns. State whether this supports, weakens, or does not affect the phase-2 conclusion that tail-reading an existing GFLY recorder file is the best-evidenced passive route. Propose the next bounded step (not performed): e.g. repeat while the owner uses the goggles normally / moves yaw-pitch-roll, with stop conditions.
+
+WRITE PHASE5.md with exactly these headings:
+# DJI Goggles N3 Head Tracking — Phase 5
+## Summary
+## Device identification and clock offset
+## /blackbox contents
+## GFLY candidate search
+## Growth measurement
+## Capture
+## Structural analysis
+## Interpretation: facts, inferences, unknowns
+## Effect on the phase-2 conclusion
+## Next bounded step and stop conditions
+## Safety confirmations
+## Commands run
+## Files created
+
+Under Safety confirmations, explicitly confirm each: no device writes; no push/install; no mount/remount; no service/process stop or restart; no profile/dji.json/burst_size/cache_size/latency change; no subscription/control command (0x150031/0x150032/0x15/0x51); no queue draining; no pipe/FIFO/socket/device reads; no gdb/strace/ptrace/nsenter/setenforce; no DJI Assistant; no OpenN3Display change; no serial number recorded; capture within 1 MiB and polling within 60 s.
+Under Commands run, list the exact ADB commands executed (serial redacted).
+After writing PHASE5.md, read it back and verify the headings. Your final message: phase 5 outcome in a few lines — GFLY found or not (path/size/mtime), growth rate if measured, capture bytes/SHA-256, layout found or not, records/s estimate if any, effect on phase-2 conclusion, safety in one line.

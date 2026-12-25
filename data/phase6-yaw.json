@@ -1,0 +1,13 @@
+{
+  "name": "yaw",
+  "path": "/blackbox/flight0105/gls_flyctrl/GFLY-0105-01.DAT",
+  "raw_start": 56866957,
+  "raw_end": 57916345,
+  "start_offset": 56864768,
+  "end_offset": 57913344,
+  "length": 1048576,
+  "captured": 1048576,
+  "t0": 1797960253.8078527,
+  "t1": 1797960273.8926451,
+  "sha256": "ec38da1aeae70d94bbbf2df7b64441c850596ab5815ab39e6a814ba82ad73bec"
+}

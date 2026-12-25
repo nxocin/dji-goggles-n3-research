@@ -1,0 +1,50 @@
+Perform PHASE 4 ONLY of the DJI Goggles N3 head-tracking study: a bounded, stationary, READ-ONLY inspection of the dji_blackbox_v2 process via /proc. Work in English. Do not use subagents. Do not browse the web.
+
+Context files you may read on the PC:
+- C:\Users\<user>\N3-headtracking-study\REPORT.md
+- C:\Users\<user>\N3-headtracking-study\PHASE2.md
+- C:\Users\<user>\N3-headtracking-study\PHASE3.md
+
+Situation: the owner is not home. The goggles are connected to the PC by USB, stationary, and must not be moved. Phase 3 found the goggles via ADB (model e3t_zv300, ADB root session, ro.dji.build.version 10.00.59.41) but no GFLY*.DAT file in any accessible path. This phase asks where dji_blackbox_v2 actually writes: its open file descriptors and mount namespace may reveal a path or mount that the ADB shell cannot see.
+
+STRICT DEVICE LIMITS — read-only means read-only:
+- Allowed ADB operations only: `adb devices`, `adb shell id`, `adb shell getprop` for model/firmware identification, `adb shell` reads of /proc entries listed in the tasks (pidof/ps to find the PID, cmdline, cwd/exe link targets, fd directory listing, ns/mnt link target, mountinfo, io, status, tasks listing, /proc/net/unix, maps), and `ls -la`/`readlink`/`cat` on exactly those /proc paths.
+- Record fd entries ONLY as names and link targets (including any "(deleted)" suffix, socket:[...], pipe:[...], /dev/... paths). NEVER open, read, cat, dd, or drain anything through an fd: no reading pipes, FIFOs, sockets, or device nodes.
+- Never write, delete, rename, chmod, chown, mount, bind-mount, remount, push, install, uninstall, start/stop/restart/kill any service or process, change any setting/property/profile, edit dji.json, change burst_size/cache_size/latency, touch the event client, drain any queue, or run DJI Assistant.
+- Absolutely no subscription or control commands of any kind: nothing involving 0x150031, 0x150032, 0x15, or 0x51.
+- No gdb, strace, ptrace, nsenter, setenforce, or SELinux changes. No OpenN3Display execution or modification. Do not install anything.
+- Do not print or record any serial number anywhere. Redact it if a command output contains it.
+- If a read is denied or empty, record exactly that and move to the fallback snapshots; do not escalate, do not retry with stronger methods.
+
+PC FILES YOU MAY CREATE (only in C:\Users\<user>\N3-headtracking-study):
+- PHASE4.md (the report)
+The usage file phase4-usage.json is written by the launcher, not by you. Do not modify REPORT.md, PHASE2.md, or PHASE3.md. Do not create files anywhere else. Do not create analysis scripts; this phase needs none.
+
+TASKS:
+1. Confirm ADB sees the goggles and identify the model (e3t_zv300 if reported) and firmware/build via getprop. Record `adb shell id`. No serial numbers.
+2. Find the PID of dji_blackbox_v2 (pidof, or ps if pidof is unavailable). If several processes match (e.g. blackbox variants), list each name/PID and inspect dji_blackbox_v2 specifically; if it does not exist, record that as the central finding, list any similarly named processes (name/PID only), and still write the full report.
+3. For that PID, read and record: /proc/<pid>/cmdline (NULs rendered as spaces), readlink of /proc/<pid>/cwd and /proc/<pid>/exe, and the process start time / uptime if status provides it.
+4. List /proc/<pid>/fd with `ls -la`: every fd number and its link target, including "(deleted)" files, socket:[inode], pipe:[inode], anon_inode:[...], and /dev/... targets. Classify the targets: regular files (full paths), deleted files, devices, sockets, pipes, anon inodes. Flag any target that looks like a recorder/log/GFLY output path. Names and link targets only — never read through an fd.
+5. Compare namespaces/mounts: readlink /proc/<pid>/ns/mnt versus readlink /proc/self/ns/mnt in the ADB shell (same or different inode). Read /proc/<pid>/mountinfo and the shell's /proc/self/mountinfo; report mount points present for the process but not the shell (or vice versa), especially anything under /data, /mnt, /storage, /media. Summarize differences; do not dump hundreds of identical lines — give counts plus the differing entries verbatim.
+6. Fallback/extra snapshots — do these if the fd listing was denied or empty; otherwise they are optional but valuable, do at least one snapshot if time permits: two snapshots 5-10 seconds apart of (a) /proc/<pid>/io (read_bytes/write_bytes/syscr/syscw deltas), (b) /proc/<pid>/status summary and task count (ls /proc/<pid>/task | wc -l, thread names from /proc/<pid>/task/*/comm if readable), (c) /proc/net/unix entries mentioning dji/blackbox/gfly/imu (names only), (d) /proc/<pid>/maps lines that are anonymous, /dev/shm, memfd, or device mappings (summarize; skip ordinary library mappings beyond a count).
+7. Interpret with discipline: separate demonstrated facts, inferences, and unknowns. Answer specifically: (a) does dji_blackbox_v2 hold an open regular file that could be the GFLY recorder output, and at what path? (b) is it in a different mount namespace than the ADB shell, which would explain phase 3 not finding GFLY*.DAT? (c) if io deltas were measured, what write rate do they imply while stationary? (d) does this support, weaken, or not affect the phase-2 conclusion that tail-reading an existing GFLY recorder file is the best-evidenced passive route? Never invent a path, layout, or rate.
+8. Propose the next bounded step (not performed now): the safest read-only follow-up, e.g. stat/tail of a discovered path, and what would need the owner home with the goggles in normal use. Include stop conditions.
+
+WRITE PHASE4.md with exactly these headings:
+# DJI Goggles N3 Head Tracking — Phase 4
+## Summary
+## Device and process identification
+## cmdline, cwd, exe
+## Open file descriptors
+## Mount namespace comparison
+## Fallback snapshots (io, status, tasks, unix sockets, maps)
+## Interpretation: facts, inferences, unknowns
+## Effect on the phase-2 conclusion
+## Next bounded step and stop conditions
+## Safety confirmations
+## Commands run
+## Files created
+
+Under Safety confirmations, explicitly confirm each: no device writes; no push/install; no mount/remount; no service/process stop or restart; no profile/dji.json/burst_size/cache_size/latency change; no subscription/control command (0x150031/0x150032/0x15/0x51); no queue draining; nothing read through an fd (no pipe/FIFO/socket/device reads); no gdb/strace/ptrace/nsenter/setenforce; no DJI Assistant; no OpenN3Display change; no serial number recorded.
+Under Commands run, list the exact ADB commands executed (serial redacted).
+After writing PHASE4.md, read it back and verify the headings. Your final message: phase 4 outcome in a few lines — PID found or not, any recorder-like open file path, namespace same/different, io write rate if measured, effect on phase-2 conclusion, and the safety confirmations in one line.

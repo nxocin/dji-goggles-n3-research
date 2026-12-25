@@ -1,0 +1,13 @@
+{
+  "name": "pitch",
+  "path": "/blackbox/flight0105/gls_flyctrl/GFLY-0105-01.DAT",
+  "raw_start": 60509985,
+  "raw_end": 61559687,
+  "start_offset": 60506112,
+  "end_offset": 61558784,
+  "length": 1052672,
+  "captured": 1052672,
+  "t0": 1797960323.4224417,
+  "t1": 1797960343.5045557,
+  "sha256": "228de6c176dfaf3429df590d522d2329734c226abb96eef8c13e2c217ef0923c"
+}

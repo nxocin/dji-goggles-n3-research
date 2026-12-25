@@ -1,0 +1,15 @@
+PHASE 3 complete — completed as a bounded read-only exercise that ended in a hard blocker at the file-location step.
+
+Files: `C:\Users\<user>\N3-headtracking-study\PHASE3.md` (27,844 bytes, 12 required headings, read back and verified). `phase3-gfly-tail.bin` exists at 0 bytes, SHA-256 `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` — a marker, not a capture. `REPORT.md` and `PHASE2.md` untouched (39,231 and 55,890 bytes).
+
+GFLY path found: none. `adb devices` shows one device (`e3t_zv300`, `ro.dji.build.version` 10.00.59.41, ADB as root), but `find` over `/data/dji`, `/data`, `/sdcard`, `/storage`, `/mnt`, `/media` and finally `find / -xdev -name "GFLY*.DAT"` returned zero matches; `/data/dji` holds only `amt`, `analog`, `cfg` and misc files, and `/storage/self/primary` does not exist. Serial redacted throughout.
+
+Growth result: not measured — there was no active file to `stat`, so no timestamps, sizes, deltas, step pattern or bytes/second were produced rather than guessed.
+
+Layout found: no, and none was attempted or invented — with 0 bytes captured, every 5a–5g investigation is undefined, and the report documents the method that would run when a capture exists.
+
+Biggest remaining unknown: whether a GFLY recorder output exists at all on this build, or is written to a mount that is denied even as root (`/data/media`, `/storage`, `/mnt/runtime`), so "absent" is proven only for accessible paths.
+
+Effect on phase 2: none — the route is neither supported nor weakened; one caveat added is that phases 1–2's "stock firmware 01.00.0900" was not confirmed by any queried property, which reports 10.00.59.41 instead.
+
+Safety: all five required confirmations hold — no device writes, no service/profile/config change, no recorder stop, no subscription/control command, and no capture window or byte budget approached (0 GFLY bytes copied, no polling loop).

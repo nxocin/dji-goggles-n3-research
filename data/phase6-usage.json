@@ -1,0 +1,47 @@
+{
+  "estimated_cost_usd": 0.0,
+  "cost_status": "estimated",
+  "cost_source": "provider_models_api",
+  "input_tokens": 9263948,
+  "output_tokens": 172912,
+  "cache_read_tokens": 8129792,
+  "cache_write_tokens": 0,
+  "reasoning_tokens": 108721,
+  "total_tokens": 9436860,
+  "api_calls": 69,
+  "model": "upstage/solar-mini-4-5:free",
+  "provider": "nous",
+  "session_id": "local-5e67792a4c54ab855232a5a0f56657084a2f2800507c3ef50f1da71bc5d3711b",
+  "completed": true,
+  "partial": false,
+  "interrupted": false,
+  "turn_exit_reason": "text_response(finish_reason=stop)",
+  "failed": false,
+  "service_tier": null,
+  "auxiliary": {
+    "api_calls": 1,
+    "input_tokens": 74018,
+    "output_tokens": 10788,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "reasoning_tokens": 0,
+    "estimated_cost_usd": 0,
+    "total_tokens": 84806,
+    "by_task": {
+      "compression": {
+        "api_calls": 1,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0,
+        "estimated_cost_usd": 0,
+        "input_tokens": 74018,
+        "output_tokens": 10788,
+        "reasoning_tokens": 0
+      }
+    }
+  },
+  "total_including_auxiliary": {
+    "estimated_cost_usd": 0.0,
+    "total_tokens": 9521666,
+    "api_calls": 70
+  }
+}

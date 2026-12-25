@@ -1,0 +1,38 @@
+{
+  "path": "/blackbox/flight0105/gls_flyctrl/GFLY-0105-01.DAT",
+  "segments": [
+    {
+      "name": "still",
+      "start_offset": 20324893,
+      "end_offset": 21374281,
+      "length": 1049388,
+      "captured": 1049388,
+      "t0": 1797959555.799731,
+      "t1": 1797959575.8886628,
+      "sha256": "6b80f0c71a12b123d15861c325e004dea4fa7d93c0b93f5d13f7bd3f6db13148",
+      "file": "C:\\Users\\<user>\\N3-headtracking-study\\phase6-still.bin"
+    },
+    {
+      "name": "yaw",
+      "start_offset": 21752651,
+      "end_offset": 22802353,
+      "length": 1049702,
+      "captured": 1049702,
+      "t0": 1797959583.139629,
+      "t1": 1797959603.2291977,
+      "sha256": "99563b66517bc42ac4a390232c546125d8b4951edb34b5e31274007e7d3c1449",
+      "file": "C:\\Users\\<user>\\N3-headtracking-study\\phase6-yaw.bin"
+    },
+    {
+      "name": "pitch",
+      "start_offset": 23211809,
+      "end_offset": 24265607,
+      "length": 1053798,
+      "captured": 1053798,
+      "t0": 1797959611.058618,
+      "t1": 1797959631.149657,
+      "sha256": "e0e21db27f8ac5a81cd2600ee2ad28266411ff2cbfac3304aec4f8d4819029c2",
+      "file": "C:\\Users\\<user>\\N3-headtracking-study\\phase6-pitch.bin"
+    }
+  ]
+}

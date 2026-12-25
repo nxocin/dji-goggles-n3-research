@@ -1,0 +1,20 @@
+You are Hermes running a bounded offline analysis on the owner's PC. No web, no subagents, no ADB/device access, no installs. Work only in C:\Users\<user>\N3-headtracking-study.
+
+Context: DJI Goggles N3 head-tracking study. Phase 5 found active GFLY file /blackbox/flight0105/gls_flyctrl/GFLY-0105-01.DAT growing ~52 KB/s stationary, but a 1 MiB tail showed no valid float32 quaternion/timestamp layout. Now three synchronized 20-second appended-range captures exist:
+- phase6-still.bin (goggles immobile on table) + phase6-still.json
+- phase6-yaw.bin (head left-right only) + phase6-yaw.json
+- phase6-pitch.bin (head up-down only) + phase6-pitch.json
+Each ~1.05 MB, offsets 4096-aligned, metadata includes raw offsets and host times. Movement started within ~2 s of capture start; trim first and last ~15% of each segment in analysis where appropriate.
+
+Task: differential analysis to find pose/orientation data. Create only PHASE6.md and optionally phase6-analysis.py in the study folder. Do not modify the .bin/.json files or earlier reports.
+
+Required analysis, with actual numbers from code you run:
+1. Verify sizes/hashes vs JSON metadata.
+2. Basic structure: entropy per segment, zero-byte fraction, repeating patterns, block structure (e.g. 4096-byte blocks, headers/magic at regular intervals), autocorrelation or period detection for record stride candidates.
+3. Differential statistics: for candidate strides (at least 16..512 and targeted 26/52/104/156/208/260/312), per-offset byte variance/change rate in still vs yaw vs pitch; identify offsets whose variability is much higher in yaw than still, and much higher in pitch than still. Report top candidates with effect sizes, not just rankings.
+4. Numeric fields: scan float32 and int16/int32 fields at candidate stride/offset; look for fields nearly constant in still, oscillating in yaw or pitch with period consistent with slow head movement (~2-5 s cycles), plausible ranges (quaternion components in [-1,1] with norm~1, angles, gyro rates). Validate any quaternion candidate across many records (norm distribution).
+5. Check for compression/encryption indicators: entropy near 8 bits/byte everywhere, no structure, etc. Check for known container/record headers, CRC-like fields, timestamp-like monotonic fields.
+6. Compare growth rates: still/yaw/pitch bytes per second from metadata; does movement change rate?
+7. Conclusion: is there a parsable pose stream, where (stride/offset/encoding), at what record rate, and what remains unknown? Separate demonstrated facts, inferences, unknowns. A negative result is valid; never invent a layout. If no layout, state the most likely explanations ranked (multiplexed channels, compression, encryption/obfuscation, delta encoding, fixed-point) with evidence for/against each, and the smallest next experiment.
+
+Write PHASE6.md in English with summary first, methods, tables of top candidates, safety/scope note (offline only, no device touched in this phase), and files created. Keep it evidence-based and reproducible: include the exact analysis script name and key parameters.
